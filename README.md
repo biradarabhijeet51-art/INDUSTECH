@@ -267,7 +267,7 @@ Create a `.env` file in the project root (start from `.env.example`):
 ## Author / Contributor
 
 **Abhijeet Biradar**  
-*Final Year Project — IndusTech Industrial Ecosystem*
+*First Year Project — IndusTech Industrial Ecosystem*
 
 GitHub: [https://github.com/biradarabhijeet51-art](https://github.com/biradarabhijeet51-art)
 
