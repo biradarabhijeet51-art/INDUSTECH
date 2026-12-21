@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Job Portal | IndusTech</title>
+  <link rel="stylesheet" href="{{url_for('static', filename='css/jobportal.css') }}">
+  <link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<header class="navbar">
+    <div class="logo">
+      <i class="fa-solid fa-industry"></i>
+      <div>
+        <strong>IndusTech</strong><br>
+        <small>Industrial Ecosystem</small>
+      </div>
+    </div>
+  
+    <nav class="nav-links">
+      <a href="{{ url_for('home') }}" > <i class="fa-solid fa-house"></i> Home</a>
+      <a href="{{url_for('industrymap') }}">  <i class="fa-solid fa-location-dot"></i> Industrial Map</a>
+      <a href="{{url_for('jobportal') }}" class="active"> <i class="fa-solid fa-briefcase"></i> Job Portal</a>
+    </nav>
+  
+    <div class="auth">
+      {% if session.get('user_type') == 'worker' %}
+        <a href="{{ url_for('workerprofile') }}" class="profile"> <i class='fa-solid fa-user'></i> My profile</a>
+      <a href="{{ url_for('auth_bp.logout') }}" class="signup">Logout</a>
+      {% elif session.get('user_type') == 'company' %}
+      <a href="{{ url_for('companyprofile') }}" class="profile"> <i class='fa-solid fa-user'></i> My profile</a>
+      <a href="{{ url_for('auth_bp.logout') }}" class="signup">Logout</a>
+      {% else %}
+      <a href="{{ url_for('auth_bp.login') }}" class="signup">Login</a>
+      {% endif %}
+  </div>
+</header>
+
+<div class="orange-strip"></div>
+<section class="hero">
+<h1>Find Jobs Near You</h1>
+<p>Simple job search for housekeeping, production, security, and more.</p>
+  </div>
+  <div class="search-wrapper">
+    <div class="search-input">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" placeholder="Search jobs or companies..." />
+    </div>
+  
+    <button class="filter-btn" id="filterToggle">
+      <i class="fa-solid fa-filter"></i>
+      Filters
+      <i class="fa-solid fa-chevron-down" id="filterIcon"></i>
+    </button>
+  </div>    
+
+  </section>
+
+  <!-- FILTER PANEL -->
+  <div class="filter-grid" id="filterPanel">
+
+    <!-- Job Category -->
+    <div class="filter-box">
+      <h4>Job Category</h4>
+      <select class="filter-select" id="categoryFilter">
+        <option value="">Any</option>
+        <option value="Housekeeping">🧹 Housekeeping</option>
+        <option value="Production Worker">🏭 Production</option>
+        <option value="Helper">Helper</option>
+        <option value="Security">🛡️ Security</option>
+      </select>
+    </div>
+  
+    <!-- City -->
+    <div class="filter-box">
+      <h4>City</h4>
+      <input type="text" placeholder="Enter city name" class="filter-input" id="cityFilter">
+    </div>
+  
+    <!-- Shift -->
+    <div class="filter-box">
+      <h4>Shift</h4>
+      <select class="filter-select" id="shiftFilter">
+        <option value="">Any</option>
+        <option value="Day">Day Shift</option>
+        <option value="Night">Night Shift</option>
+        <option value="General">General</option>
+      </select>
+    </div>
+  
+    <!-- Salary -->
+    <div class="filter-box">
+      <h4>Minimum Salary</h4>
+      <select class="filter-select" id="salaryFilter">
+        <option value="">Any</option>
+        <option value="300">₹300+</option>
+        <option value="500">₹500+</option>
+        <option value="1000">₹1000+</option>
+      </select>
+    </div>
+  
+    <!-- Openings -->
+    <div class="filter-box">
+      <h4>Minimum Openings</h4>
+      <select class="filter-select" id="openingFilter">
+        <option value="">Any</option>
+        <option value="1">1+</option>
+        <option value="5">5+</option>
+        <option value="10">10+</option>
+
+      </select>
+    </div>
+  
+    <!-- Clear -->
+    
+      <button class="apply-btn" id="applyFiltersBtn">
+        Apply Filters
+      </button>
+      <button class="clear-btn">
+        Clear Filters
+      </button>
+    
+    
+  
+  </div>
+  
+<!-- JOB LIST -->
+<section class="jobs-section">
+  <div class="jobs-header">
+    <h3>{{ pagination.total }} Jobs Found</h3>
+    <select>
+      <option>Newest First</option>
+      <option>Salary High to Low</option>
+    </select>
+  </div>
+
+  <div class="jobs-grid">
+    {% for job in jobs %}
+    <a href="{{ job.url }}" class="job-card-link" {% if not job.is_local %}target="_blank"{% endif %}>
+    <div class="job-card urgent">
+      <h4>
+        {{ job.title | capitalize }}
+        {% if not job.is_local %}
+        <span class="badge" style="background:#e3f2fd; color:#0277bd; padding:2px 6px; font-size:12px; border-radius:4px; margin-left:8px; vertical-align:middle;">Adzuna</span>
+        {% endif %}
+      </h4>
+      <p class="company">{{ job.company }}</p>
+  
+      <div class="salary">
+        {% if job.salary and job.salary != "Not Disclosed" %}
+          Rs. {{ job.salary }}
+        {% else %}
+          Salary Not Disclosed
+        {% endif %}
+      </div>
+  
+      <div class="job-meta">
+        <span><i class="fa-solid fa-location-dot"></i> {{ job.city | capitalize }}</span>
+        {% if job.is_local %}
+        <span><i class="fa-regular fa-clock"></i> {{ job.start }} – {{ job.end }}</span>
+        <span><i class="fa-solid fa-users"></i> {{ job.openings }} Positions</span>
+        {% endif %}
+      </div>
+    </div>
+    </a>
+    {% else %}
+    <p>No jobs found.</p>
+    {% endfor %}
+  </div>
+  
+  <div class="pagination">
+
+    {% if pagination.has_prev %}
+      <a href="{{ url_for('jobportal', page=pagination.prev_num) }}" class="page-btn">
+          ← Previous
+      </a>
+    {% endif %}
+  
+    <span class="page-info">
+        Page {{ pagination.page }} of {{ pagination.pages }}
+    </span>
+  
+    {% if pagination.has_next %}
+      <a href="{{ url_for('jobportal', page=pagination.next_num) }}" class="page-btn">
+          Next →
+      </a>
+    {% endif %}
+  
+  </div>
+</div>
+</div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <h2>Looking to Hire Workers?</h2>
+  <p>Post jobs and connect with thousands of verified workers near your location.</p>
+  <div class="cta-buttons">
+    <a href='{{ url_for('signup') }}' class="cta-btn primary">Register as Company</a>
+    <a href='{{ url_for('auth_bp.login') }}' class="cta-btn secondary">Company Login</a>
+  </div>  
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-content">
+      <div class="footer-section">
+          <h4>IndusTech</h4>
+          <p>Connecting India's industrial workforce with opportunities.</p>
+      </div>
+      <div class="footer-section">
+          <h4>Quick Links</h4>
+          <a href="{{ url_for('home') }}">Home</a>
+          <a href="{{ url_for('jobportal') }}">Find Jobs</a>
+          <a href="{{ url_for('industrymap') }}">Industry Map</a>
+      </div>
+      <div class="footer-section">
+          <h4>Support</h4>
+          <a href="{{ url_for('support') }}">Help Center</a>
+          <a href="{{ url_for('support') }}">Contact Us</a>
+          <a href="{{ url_for('support') }}">Privacy Policy</a>
+          <a href="{{ url_for('support') }}">Terms of Service</a>
+      </div>
+  </div>
+</footer>
+
+<script src="{{ url_for('static', filename='js/jobportal.js' ) }}"></script>
+</body>
+</html>

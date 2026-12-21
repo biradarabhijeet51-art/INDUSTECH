@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndusTech | Industrial Map</title>
+    <meta name="description"
+        content="Find industrial jobs and B2B trade opportunities near you on IndusTech's Industrial Map.">
+    <link rel="stylesheet" href="{{ url_for('static' , filename = 'css/industrymap.css')}}?v=1.3">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Leaflet MarkerCluster CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+</head>
+
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-industry"></i>
+            <div>
+                <strong>IndusTech</strong><br>
+                <small>Industrial Ecosystem</small>
+            </div>
+        </div>
+
+        <nav class="nav-links">
+            <a href="{{ url_for('home') }}"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="{{url_for('industrymap') }}" class="active"><i class="fa-solid fa-location-dot"></i> Industrial Map</a>
+            <a href="{{url_for('jobportal') }}"><i class="fa-solid fa-briefcase"></i> Job Portal</a>
+        </nav>
+
+        <div class="auth">
+            {% if session.get('user_type') == 'worker' %}
+            <a href="{{ url_for('workerprofile') }}" class="profile"><i class='fa-solid fa-user'></i> My profile</a>
+            <a href="{{ url_for('auth_bp.logout') }}" class="signup">Logout</a>
+            {% elif session.get('user_type') == 'company' %}
+            <a href="{{ url_for('companyprofile') }}" class="profile"><i class='fa-solid fa-user'></i> My profile</a>
+            <a href="{{ url_for('auth_bp.logout') }}" class="signup">Logout</a>
+            {% else %}
+            <a href="{{ url_for('auth_bp.login') }}" class="signup">Login</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <div id="map-toast" class="map-toast" style="display:none;"></div>
+
+    <main class="app-container">
+
+        <!-- LEFT SIDEBAR (Search + Filters) -->
+        <aside class="sidebar" id="sidebar-panel">
+
+            <div class="sidebar-header" style="padding: 12px 14px;">
+                <div class="mode-toggle">
+                    <button class="mode-btn active" id="btn-standard" onclick="switchMode('standard')">Standard</button>
+                    <button class="mode-btn" id="btn-ai" onclick="switchMode('ai')"><i class="fa-solid fa-sparkles"></i> AI Match</button>
+                </div>
+            </div>
+
+            <!-- STANDARD SEARCH BODY -->
+            <div class="sidebar-body" id="standard-body">
+                <!-- Search Inputs -->
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <input id="search-box" type="text" placeholder="Search jobs, skills, zones..." value="{{ search_query }}">
+                </div>
+                <div class="search-box" style="margin-top: 8px;">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <input id="location-box" type="text" placeholder="Enter City (e.g. Pune, Mumbai)...">
+                </div>
+
+                <!-- Filter Tags -->
+                <div class="filter-section">
+                    <p class="filter-label">Job Type</p>
+                    <div class="quick-tags" id="filter-tags"></div>
+                </div>
+
+                <!-- Results Header -->
+                <div class="results-header">
+                    <span id="results-count">Detecting location...</span>
+                    <a href="#" class="clear-link" onclick="clearFilters(event)">Clear</a>
+                </div>
+            </div>
+
+            <!-- AI SEARCH BODY (Hidden by default) -->
+            <div class="sidebar-body" id="ai-body" style="display: none;">
+                <p class="filter-label" style="margin-bottom:10px;">Describe your skills & needs</p>
+                
+                <div class="chat-body" id="chat-body">
+                    <div class="chat-message bot">
+                        Hi! Ask me about jobs, MIDC zones, or skills. E.g. "CNC operator jobs near Chakan"
+                    </div>
+                </div>
+                
+                <div class="chat-footer" style="padding:0; background:none; border:none; display:flex; flex-direction:column; gap:8px;">
+                    <input type="text" id="chat-input" placeholder="Type here..." style="width:100%; padding:10px 12px; border:1px solid #e2e8f0; border-radius:8px; font-size:0.83rem;">
+                    <button id="send-chat" class="send-chat" style="width:100%;">Analyze opportunities &rarr;</button>
+                </div>
+                
+                <div class="chat-powered" style="margin-top:12px; padding-top:12px; border-top:1px solid #e2e8f0; text-align:center;">
+                    Powered by <strong>Knowledge Graph + AI</strong>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT: MAP fills remaining space -->
+        <section class="map-view">
+            <div id="map"></div>
+
+            <button class="gps-btn" title="Go to my location">
+                <i class="fa-solid fa-location-crosshairs"></i>
+            </button>
+
+            <!-- Map Legend -->
+            <div class="map-legend">
+                <h4>MAP LEGEND</h4>
+                <div class="legend-item"><span class="legend-color legend-job"></span> Jobs</div>
+                <div class="legend-item"><span class="legend-color legend-cluster"></span> Cluster</div>
+                <div class="legend-item"><span class="legend-color legend-zone"></span> MIDC Zone</div>
+            </div>
+
+
+
+            <!-- Results Drawer (slides from right over map) -->
+            <aside class="results-drawer" id="results-drawer">
+                <div class="drawer-header">
+                    <div class="drawer-title-row">
+                        <h3><span id="drawer-count">0</span> opportunities found</h3>
+                        <button class="close-drawer" onclick="closeDrawer()"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                    <div class="sort-control">
+                        <label for="sort-select"><i class="fa-solid fa-arrow-down-wide-short"></i> Sort by:</label>
+                        <select id="sort-select" onchange="handleSortChange(this.value)">
+                            <option value="best_match" selected>Best Match</option>
+                            <option value="distance_asc">Nearest First</option>
+                            <option value="title_asc">Title (A to Z)</option>
+                            <option value="company_asc">Company (A to Z)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="drawer-content" id="dynamic-industry-list">
+                    <div class="empty-state" style="text-align:center; margin-top:40px; color:#64748b;">
+                        <i class="fa-solid fa-map-location-dot" style="font-size:2rem; margin-bottom:10px; color:#cbd5e1;"></i>
+                        <p>Detecting your location...</p>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Bottom Status Bar -->
+            <footer class="status-bar">
+                <div class="status-stats">
+                    <span><strong>15</strong> Zones</span>
+                    <span><strong>6,002</strong> Companies</span>
+                    <span><strong>1,284</strong> Jobs</span>
+                </div>
+                <div class="status-update">
+                    <span class="status-dot"></span> Updated 24m ago
+                </div>
+            </footer>
+        </section>
+
+    </main>
+
+    <script>
+        const HOME_SEARCH_QUERY = "{{ search_query }}";
+    </script>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- Leaflet MarkerCluster JS -->
+    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}?v=1.3"></script>
+
+</body>
+
+</html>

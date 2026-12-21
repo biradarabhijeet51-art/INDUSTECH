@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>IndusTech | Industrial Ecosystem</title>
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Main CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<header class="navbar">
+  <div class="logo">
+    <i class="fa-solid fa-industry"></i>
+    <div>
+      <strong>IndusTech</strong><br>
+      <small>Industrial Ecosystem</small>
+    </div>
+  </div>
+
+  <nav class="nav-links">
+    <a href="{{ url_for('home') }}" class="active"> <i class="fa-solid fa-house"></i> Home</a>
+    <a href="{{url_for('industrymap') }}">  <i class="fa-solid fa-location-dot"></i> Industrial Map</a>
+    <a href="{{url_for('jobportal')}}"> <i class="fa-solid fa-briefcase"></i> Job Portal</a>
+  </nav>
+
+  <div class="auth">
+    {% if session.get('user_type') == 'worker' %}
+      <a href="{{ url_for('workerprofile') }}" class="profile"> <i class='fa-solid fa-user'></i> My profile</a>
+    <a href="{{ url_for('auth_bp.logout') }}" class="signup">Logout</a>
+    {% elif session.get('user_type') == 'company' %}
+    <a href="{{ url_for('companyprofile') }}" class="profile"> <i class='fa-solid fa-user'></i> My profile</a>
+    <a href="{{ url_for('auth_bp.logout') }}" class="signup">Logout</a>
+    {% else %}
+    <a href="{{ url_for('auth_bp.login') }}" class="signup">Login</a>
+    {% endif %}
+  </div>
+</header>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+    <div class="badge"><i class="fa-solid fa-globe"></i> Industrial Ecosystem Platform</div>
+
+  <h1>
+    Discover Industries.
+    <span href="{{ url_for('jobportal') }}" class="blue">Find Jobs.</span>
+
+  </h1>
+
+  <p class="hero-desc">
+    Connect with 500+ industries, find jobs near you, and trade raw materials —
+    all in one unified platform built for India’s industrial ecosystem.
+  </p>
+
+  <div class="search-box">
+    <div class="search-input">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input
+          id="search-box"  
+          type="text"
+          placeholder="Search industries, jobs, or products..."
+        >
+      </div>
+      <button class="search-btn" onclick="goToIndustryMap()">
+        <i class="fa-solid fa-location-dot"></i> Find Industries
+      </button>
+  </div>
+
+  <div class="hero-actions">
+    <a class="btn-jobs" href="{{ url_for('jobportal') }}"> <i class="fa-solid fa-briefcase"></i>  Find Jobs</a>
+  </div>
+
+</section>
+
+<!-- ================= STATS ================= -->    
+<div class="stats-bar ">
+        <div class="stat-item ">
+            <i class="fa-solid fa-industry"></i>
+            <h2>500+</h2>
+            <p>Industries Listed</p>
+        </div>
+    <div class="stat-item">
+            <i class="fa-solid fa-users"></i>
+            <h2>10K+</h2>
+            <p>Workers Registered</p>
+        </div>
+        <div class="stat-item">
+            <i class="fa-solid fa-box-open"></i>
+            <h2>5K+</h2>
+            <p>Products Available</p>
+        </div>
+        <div class="stat-item">
+            <i class="fa-solid fa-chart-line"></i>
+            <h2>250+</h2>
+            <p>Companies Active</p>
+        </div>
+</div>
+
+
+<!-- ================= MODULES ================= -->
+<section class="modules-section">
+    <div class="center-text">
+        <h2>Three Powerful Modules</h2>
+        <p>Everything you need to explore industries, find employment, and grow your business.</p>
+    </div>
+  
+    <div class="modules-grid">
+  
+      <!-- CARD 1 -->
+      <div class="module-card blue">
+            <i class="fa-solid fa-location-dot icon-blue"></i>
+  
+        <h3>Industrial Map</h3>
+        <p class="desc">
+          Explore industries near you on an interactive map. Filter by type, distance, and more.
+        </p>
+        <ul class="feature-list">
+            <li>→ Real-time location tracking</li>
+            <li>→ Filter by industry type</li>
+            <li>→ View company details</li>
+        </ul>
+        <a href="{{ url_for('industrymap')}}" class="action-link">Explore Map →</a>
+      </div>
+  
+      <!-- CARD 2 -->
+      <div class="module-card orange">
+        <i class="fa-solid fa-briefcase icon-orange"></i>
+
+  
+        <h3>Job Portal</h3>
+        <p class="desc">
+          Simple job search for workers. Companies can post jobs and find workers easily.
+        </p>
+        <ul class="feature-list">
+                    <li>→ Easy job search</li>
+                    <li>→ Daily wage opportunities</li>
+                    <li>→ Direct company contact</li>
+                </ul>
+        
+  
+        <a href="{{url_for('jobportal')}}" class="action-link">Find Jobs →</a>
+      </div>
+      
+      <!-- CARD 3 -->
+      <!-- <div class="module-card green">
+          <i class="fa-solid fa-box icon-green"></i>
+
+  
+        <h3>B2B Trade</h3>
+        <p class="desc">
+          Buy and sell raw materials. Connect with suppliers and grow your business.
+        </p>
+
+        <ul class="feature-list">
+            <li>→ Browse suppliers nearby</li>
+            <li>→ Request quotes easily</li>
+            <li>→ Verified companies</li>
+        </ul>
+
+      </div> -->
+  
+    </div>
+  </section>
+  
+<!--========================= JOB SECTION =====================-->
+<section class="jobs-section">
+
+    <div class="jobs-header">
+      <div>
+        <h2>Latest Job Openings</h2>
+        <p>Find opportunities near you</p>
+      </div>
+      
+  
+      <a href="{{ url_for('jobportal') }}" class="view-all-btn">
+        View All Jobs →
+      </a>
+    </div>
+  
+    <div class="jobs-grid">
+      
+    {% for job in jobs %}
+      <!-- JOB CARD -->
+    <div class="job-card">
+      <a href="{{ url_for('jobvisit' , job_id=job.job_id)}}" class="job-link">
+        <div class="job-top">
+            <span class="salary">{{ job.job_title | title}}</span>
+            <span class="salary">₹{{ job.salary }}/day</span>
+        </div>
+  
+        
+        <p class="company">{{ job.company.company_name | title }}</p>
+  
+        <div class="job-meta">
+          <span>📍 {{ job.city | title }}</span>
+          <span>👥 {{ job.job_opening_no }} Openings </span>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </section>
+  
+<!-- =================== Industry Profile ==============-->
+<section class="featured-industries">
+
+    <div class="fi-header">
+      <div>
+        <h2>Featured Industries</h2>
+        <p>Explore verified companies near you</p>
+      </div>
+  
+      <a href="{{url_for('industrymap')}}" class="view-map-btn">
+        View Map →
+      </a>
+    </div>
+  
+    <div class="fi-grid">
+  
+      <!-- CARD -->
+      <div class="fi-card">
+        <div class="fi-icon red">
+          <i class="fa-solid fa-industry"></i>
+        </div>
+  
+        <div class="fi-content">
+          <h3>ABC Manufacturing Pvt Ltd</h3>
+          <span class="category">Manufacturing</span>
+  
+          <div class="fi-row">
+            <span class="location">
+              <i class="fa-solid fa-location-dot"></i> MIDC Pune
+            </span>
+  
+            <span class="rating">
+              <i class="fa-solid fa-star" style="color: #FFD43B;"></i> 4.5 <small>(45)</small>
+            </span>
+          </div>
+  
+          <div class="verified">
+            <i class="fa-solid fa-circle-check"></i> Verified Company
+          </div>
+        </div>
+      </div>
+  
+      <div class="fi-card">
+        <div class="fi-icon green">
+          <i class="fa-solid fa-industry"></i>
+        </div>
+  
+        <div class="fi-content">
+          <h3>XYZ Textiles</h3>
+          <span class="category">Textile</span>
+  
+          <div class="fi-row">
+            <span class="location">
+              <i class="fa-solid fa-location-dot"></i> MIDC Aurangabad
+            </span>
+  
+            <span class="rating">
+              <i class="fa-solid fa-star" style="color: #FFD43B;"></i> 4.2 <small>(32)</small>
+            </span>
+          </div>
+  
+          <div class="verified">
+            <i class="fa-solid fa-circle-check"></i> Verified Company
+          </div>
+        </div>
+      </div>
+  
+      <div class="fi-card">
+        <div class="fi-icon blue">
+          <i class="fa-solid fa-industry"></i>
+        </div>
+  
+        <div class="fi-content">
+          <h3>PharmaCure Industries</h3>
+          <span class="category">Pharma</span>
+  
+          <div class="fi-row">
+            <span class="location">
+              <i class="fa-solid fa-location-dot"></i> MIDC Nashik
+            </span>
+  
+            <span class="rating">
+              <i class="fa-solid fa-star" style="color: #FFD43B;"></i> 4.7 <small>(58)</small>
+            </span>
+          </div>
+  
+          <div class="verified">
+            <i class="fa-solid fa-circle-check"></i> Verified Company
+          </div>
+        </div>
+      </div>
+  
+      <div class="fi-card">
+        <div class="fi-icon yellow">
+          <i class="fa-solid fa-industry"></i>
+        </div>
+  
+        <div class="fi-content">
+          <h3>BuildRight Construction</h3>
+          <span class="category">Construction</span>
+  
+          <div class="fi-row">
+            <span class="location">
+              <i class="fa-solid fa-location-dot"></i> MIDC Nagpur
+            </span>
+  
+            <span class="rating">
+              <i class="fa-solid fa-star" style="color: #FFD43B;"></i> 4.0 <small>(28)</small>
+            </span>
+          </div>
+  
+          <div class="verified">
+            <i class="fa-solid fa-circle-check"></i> Verified Company
+          </div>
+        </div>
+      </div>
+  
+      <div class="fi-card">
+        <div class="fi-icon purple">
+          <i class="fa-solid fa-industry"></i>
+        </div>
+  
+        <div class="fi-content">
+          <h3>ChemTech Solutions</h3>
+          <span class="category">Chemical</span>
+  
+          <div class="fi-row">
+            <span class="location">
+              <i class="fa-solid fa-location-dot"></i> MIDC Chakan
+            </span>
+  
+            <span class="rating">
+              <i class="fa-solid fa-star" style="color: #FFD43B;"></i> 4.3 <small>(22)</small>
+            </span>
+          </div>
+  
+          <div class="verified">
+            <i class="fa-solid fa-circle-check"></i> Verified Company
+          </div>
+        </div>
+      </div>
+  
+      <div class="fi-card">
+        <div class="fi-icon orange">
+          <i class="fa-solid fa-industry"></i>
+        </div>
+  
+        <div class="fi-content">
+          <h3>FreshPack Foods</h3>
+          <span class="category">Food</span>
+  
+          <div class="fi-row">
+            <span class="location">
+              <i class="fa-solid fa-location-dot"></i> MIDC Satara
+            </span>
+  
+            <span class="rating">
+              <i class="fa-solid fa-star" style="color: #FFD43B;"></i> 4.6 <small>(67)</small>
+            </span>
+          </div>
+  
+          <div class="verified">
+            <i class="fa-solid fa-circle-check"></i> Verified Company
+          </div>
+        </div>
+      </div>
+  
+    </div>
+  </section>
+  
+<!-- ================= CTA ================= -->
+<section class="cta">
+    <h2>Ready to Get Started?</h2>
+    <p>Join thousands of workers, companies, and businesses already using IndusTech.</p>
+    <div class="cta-buttons">
+      <button onclick="window.location.href='{{ url_for('signup') }}'" class="cta-btn primary">Register as Company </button>
+      <button onclick="window.location.href='{{ url_for('auth_bp.login') }}'" class="cta-btn secondary">Company Login</button>
+    </div>  
+  </section>
+  
+
+<!-- ================= FOOTER ================= -->
+<footer>
+  <div class="footer-content">
+      <div class="footer-section">
+          <h4>IndusTech</h4>
+          <p>Connecting India's industrial workforce with opportunities.</p>
+      </div>
+      <div class="footer-section">
+          <h4>Quick Links</h4>
+          <a href="{{ url_for('home') }}">Home</a>
+          <a href="{{ url_for('jobportal') }}">Find Jobs</a>
+          <a href="{{ url_for('industrymap') }}">Industry Map</a>
+      </div>
+      <div class="footer-section">
+          <h4>Support</h4>
+          <a href="{{ url_for('support') }}">Help Center</a>
+          <a href="{{ url_for('support') }}">Contact Us</a>
+          <a href="{{ url_for('support') }}">Privacy Policy</a>
+          <a href="{{ url_for('support') }}">Terms of Service</a>
+      </div>
+  </div>
+</footer>
+
+<script>
+  function goToIndustryMap() {
+    const query = document.getElementById("search-box").value.trim();
+  
+    if (!query) {
+      alert("Please enter something to search");
+      return;
+    }
+  
+    window.location.href =
+      "{{ url_for('industrymap') }}?search=" + encodeURIComponent(query);
+  }
+  </script>
+  
+</body>
+</html>

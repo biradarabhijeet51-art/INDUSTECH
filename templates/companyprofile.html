@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndusTech | Company Profile</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static',filename='css/companyprofile.css') }}">
+</head>
+<body>
+
+    
+<!-- ================= NAVBAR ================= -->
+<header class="navbar">
+    <div class="logo">
+      <i class="fa-solid fa-industry"></i>
+      <div>
+        <strong>IndusTech</strong><br>
+        <small>Industrial Ecosystem</small>
+      </div>
+    </div>
+  
+    <nav class="nav-links">
+      <a href="{{ url_for('home') }}"> <i class="fa-solid fa-house"></i> Home</a>
+      <a href="{{url_for('industrymap') }}">  <i class="fa-solid fa-location-dot"></i> Industrial Map</a>
+      <a href="{{url_for('jobportal')}}"> <i class="fa-solid fa-briefcase"></i> Job Portal</a>
+    </nav>
+  
+    <div class="auth">
+      <!-- <a href ="{{url_for('auth_bp.login')}}" class="login">Login</a> -->
+      {% if session.get('user_type') == 'company' %}
+        <a href="{{ url_for('companyprofile') }}" class="profile"> <i class='fa-solid fa-user'></i> Company profile</a>
+        <a href="{{ url_for('auth_bp.logout') }}" class="signup">Logout</a>
+      {% else %}
+        <a href="{{ url_for('auth_bp.login') }}" class="signup">Login</a>
+      {% endif %}
+    </div>
+  </header>
+
+    <div class="profile-container">
+        <!-- Profile Header -->
+        <div class="profile-header">
+            <div class="profile-avatar">
+                {% if company.profile_photo %}
+                  <img src="{{ url_for('static', filename='uploads/' + company.profile_photo) }}">
+                {% else %}
+                  <div class="avatar-initial">{{ initial }}</div>
+                {% endif %}
+            
+                <form method="POST"
+                      action="{{ url_for('upload_company_photo') }}"
+                      enctype="multipart/form-data">
+                      <label class="edit-avatar-btn">
+                        <i class="fas fa-camera"></i>
+                        <input type="file"
+                               name="profile_photo"
+                               hidden
+                               onchange="this.form.submit()">
+                        </label>
+                  </form>
+            </div>
+
+
+            <div class="profile-info">
+                <h1>{{ company.company_name }}</h1>
+                {%if company.company_category %}
+                <p class="profile-title">{{ company.company_category }}</p>
+                {% endif %}
+                <div class="profile-stats">
+                <span><i class="fa fa-envelope"></i>{{company.email }}</span>
+                {% if company.company_size %}
+                <span >
+                    <i class="fas fa-users"></i>
+                    {{ company.company_size }} Employee
+                </span>
+                {% endif %}
+
+                {% if company.company_city %}
+                <span>
+                    <i class="fas fa-map-marker-alt"></i>
+                    {{ company.company_city }}
+                </span>
+                {% endif %}
+                </div>
+                <div class="profile-actions">
+                    <!-- <button class="btn-edit-profile"><i class="fas fa-edit"></i> Edit Profile</button> -->
+                    <button class="btn-edit-profile" onclick="openJobModal()"><i class="fas fa-plus"></i> Create Job</button>
+                    <button class="btn-create-job" onclick="openTradeModal()"><i class="fas fa-plus"></i> Trade Post</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Content -->
+        <div class="profile-content">
+            <!-- Left Sidebar -->
+            <div class="profile-sidebar">
+                <!-- Company Information -->
+                <div class="profile-card">
+                    <div class="card-header">
+                        <h3>
+                          <i class="fas fa-building"></i>
+                          Company Information
+                        </h3>
+                    
+                        <button class="icon-btn" onclick="openEditModal()">
+                          <i class="fas fa-pen"></i>
+                        </button>
+                      </div>
+                    <div class="info-item word-wrap-fix">
+                        <label>Company Type:</label>
+                        <span>{{ company.company_category }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>City:</label>
+                        <span>{{ company.company_city }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Founded:</label>
+                        <span>{{ company.founded_year }}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>Company Size:</label>
+                        <span>{{ company.company_size}}</span>
+                    </div>
+                    <div class="info-item">
+                        <label>GST Number:</label>
+                        <span>{{ company.gst_number }}</span>
+                    </div>
+                </div>
+
+                <!-- Contact Information -->
+                <div class="profile-card">
+                    <div class="card-header">
+                        <h3>
+                          <i class="fas fa-phone"></i>
+                          Contact Information
+                        </h3>
+                    
+                        <button class="icon-btn" onclick="openContEditModal()">
+                          <i class="fas fa-pen"></i>
+                        </button>
+                      </div>
+                    <div class="info-item">
+                        <label>Phone:</label>
+                        <span>{{ company.phone }}</span>
+                    </div>
+                    <div class="info-item word-wrap-fix">
+                        <label>Email:</label>
+                        <span>{{ company.email }}</span>
+                    </div>
+                    <div class="info-item word-wrap-fix">
+                        <label>Website:</label>
+                        <span>{{ company.website }}</span>
+                    </div>
+                    <div class="info-item word-wrap-fix">
+                        <label>Address:</label>
+                        <span>{{ company.address }}</span>
+                    </div>
+                    <div class="info-item word-wrap-fix">
+                        <label>Contact Person:</label>
+                        <span>{{ company.contact_person }}</span>
+                    </div>
+                    <div class="info-item word-wrap-fix">
+                        <label>Designation:</label>
+                        <span>{{ company.contact_designation }}</span>
+                    </div>
+                </div>
+            </div>
+                
+            <!-- Main Content -->
+            <div class="profile-main">
+                <!-- Active Jobs -->
+                <div class="profile-card">
+                    <h3><i class="fas fa-briefcase"></i> Active Job Postings</h3>
+                    <div class="trade-history">
+                    <div class="jobs-list">
+                        {% for job in company.jobs %}
+                        <div class="job-item">
+                      
+                          <div class="job-header">
+                            <h4>{{ job.job_title }}</h4>
+                            <span class="trade-date">{{ job.created_at.strftime('%d %B %Y') }}</span>
+                          </div>
+                      
+                          <div class="job-details">
+                            <span><i class="fas fa-briefcase"></i> {{ job.job_type }}</span>
+                            <span><i class="fas fa-map-marker-alt"></i> {{ job.city }}</span>
+                            <span><i class="fas fa-users"></i> {{ job.job_opening_no }} Openings</span>
+                            <span><i class="fas fa-clock"></i> {{ job.shift }}</span>
+                            <span><i class="fas fa-rupee-sign"></i> {{ job.salary }}</span>
+                          </div>
+                      
+                          <div class="job-action-buttons">
+                            <a href="{{ url_for('view_job_applications', job_id=job.job_id) }}"
+                                class="btn-view-applications">
+                                View Applications ({{ job.applications|length }})
+                            </a>
+                      
+                            <button class="btn-edit-job"
+                              onclick="editJob(
+                                '{{ job.id }}',
+                                '{{ job.job_title }}',
+                                '{{ job.job_type }}',
+                                '{{ job.city }}',
+                                '{{ job.specific_location }}',
+                                '{{ job.shift }}',
+                                '{{ job.job_start_time.strftime('%H:%M') }}',
+                                '{{ job.job_end_time.strftime('%H:%M') }}',
+                                '{{ job.salary }}',
+                                '{{ job.job_opening_no }}',
+                                '{{ job.job_contact }}',
+                                `{{ job.description }}`
+                              )">
+                              Edit
+                            </button>
+                            <form method="POST"
+                            action="{{ url_for('delete_job', job_id=job.job_id) }}"
+                            onsubmit="return confirm('Delete this job posting?');">
+                            <button type="submit" class="btn-delete-small">
+                              <i class="fas fa-trash"></i> Delete
+                            </button>
+                            </form>
+                          </div>
+                        </div>
+         
+                        {% else %}
+                          <p>No jobs posted yet.</p>
+                        {% endfor %}
+                    </div>
+                    </div>
+                </div> 
+
+                <!-- Worker Applications -->
+                <!-- <div class="profile-card">
+                    <h3><i class="fas fa-user-check"></i> Recent Applications</h3>
+                    <div class="applications-list">
+                        <div class="application-item">
+                            <div class="applicant-info">
+                                <img src="https://via.placeholder.com/50x50/0a438b/ffffff?text=JD" alt="Applicant">
+                                <div class="applicant-details">
+                                    <h4>John Doe</h4>
+                                    <p>Factory Worker • 5 years experience</p>
+                                    <span class="application-date">Applied 2 days ago</span>
+                                </div>
+                            </div>
+                            <div class="application-actions">
+                                <button class="btn-accept">Accept</button>
+                                <button class="btn-reject">Reject</button>
+                                <button class="btn-view-profile">View Profile</button>
+                            </div>
+                        </div>
+
+                        <div class="application-item">
+                            <div class="applicant-info">
+                                <img src="https://via.placeholder.com/50x50/0a438b/ffffff?text=SK" alt="Applicant">
+                                <div class="applicant-details">
+                                    <h4>Sarah Khan</h4>
+                                    <p>Production Assistant • 3 years experience</p>
+                                    <span class="application-date">Applied 3 days ago</span>
+                                </div>
+                            </div>
+                            <div class="application-actions">
+                                <button class="btn-accept">Accept</button>
+                                <button class="btn-reject">Reject</button>
+                                <button class="btn-view-profile">View Profile</button>
+                            </div>
+                        </div>
+
+                        <div class="application-item">
+                            <div class="applicant-info">
+                                <img src="https://via.placeholder.com/50x50/0a438b/ffffff?text=RP" alt="Applicant">
+                                <div class="applicant-details">
+                                    <h4>Rajesh Patel</h4>
+                                    <p>Machine Operator • 7 years experience</p>
+                                    <span class="application-date">Applied 5 days ago</span>
+                                </div>
+                            </div>
+                            <div class="application-actions">
+                                <button class="btn-accept">Accept</button>
+                                <button class="btn-reject">Reject</button>
+                                <button class="btn-view-profile">View Profile</button>
+                            </div>
+                        </div>
+                    </div>
+                </div> -->
+
+                <!-- B2B Trade History -->
+                <div class="profile-card">
+                    <h3><i class="fas fa-briefcase"></i> B2B Trade History</h3>
+                    
+                    <div class="trade-history">
+                    <div class="jobs-list">
+                        {% for item in sell_items %}
+                        <div class="trade-item">
+                            <div class="trade-header">
+                                <div class="trade-partner">
+                                    <i class="fas fa-truck"></i>
+                                    <div>
+                                        <h4>{{ item.sell_name }}</h4>
+                                        <p>{{ item.sell_category }}</p>
+                                    </div>
+                                </div>
+                                <span class="trade-date">{{ item.created_at.strftime('%d %B %Y') }}</span>
+                            </div>
+                            <div class="trade-details">
+                                <span class="trade-amount">₹{{ item.sell_price }}</span>
+                                <div class="job-action-buttons">
+                                    
+                                    <a href="{{ url_for('view_trade_applications', sell_id=item.sell_id) }}"
+                                class="btn-view-applications">
+                                View Applications ({{ item.trade_requests|length }})
+                            </a>
+                                    <button class="btn-edit-job"
+                                      onclick="editTrade(
+                                        '{{ item.sell_id }}',
+                                        '{{ item.sell_name }}',
+                                        '{{ item.sell_category }}',
+                                        '{{ item.sell_description }}',
+                                        '{{ item.sell_price }}',
+                                        '{{ item.sell_quantity }}',
+                                        
+                                      )">
+                                      Edit
+                                    </button>
+                                     <!-- DELETE BESIDE EDIT -->
+                                      <form method="POST"
+                                      action="{{ url_for('delete_trade', sell_id=item.sell_id) }}"
+                                      onsubmit="return confirm('Delete this trade item?');">
+                                      <button type="submit" class="btn-delete">
+                                      <i class="fas fa-trash"></i> Delete
+                                      </button>
+                                      </form>
+                                  </div>
+                            </div>
+                            <div class="trade-description">
+                                {{ item.sell_description }}
+                            </div>
+                        </div>
+                          
+         
+                        {% else %}
+                          <p>No jobs posted yet.</p>
+                        {% endfor %}
+                    </div>
+                    </div>
+                </div>
+                    </div>
+                </div>
+
+                <!-- Company Products/Services -->
+                <div class="profile-card">
+                    <h3><i class="fas fa-cogs"></i> Products & Services</h3>
+                    <div class="products-grid">
+                        <div class="product-item">
+                            <i class="fas fa-cog"></i>
+                            <h4>Industrial Machinery</h4>
+                            <p>Manufacturing and assembly of industrial equipment</p>
+                        </div>
+                        <div class="product-item">
+                            <i class="fas fa-tools"></i>
+                            <h4>Custom Fabrication</h4>
+                            <p>Metal fabrication and custom part manufacturing</p>
+                        </div>
+                        <div class="product-item">
+                            <i class="fas fa-wrench"></i>
+                            <h4>Maintenance Services</h4>
+                            <p>Equipment repair and preventive maintenance</p>
+                        </div>
+                        <div class="product-item">
+                            <i class="fas fa-shield-alt"></i>
+                            <h4>Safety Equipment</h4>
+                            <p>Industrial safety gear and equipment supply</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    
+</div>
+    <footer>
+        <div class="footer-content">
+            <div class="footer-section">
+                <h4>IndusTech</h4>
+                <p>Connecting India's industrial workforce with opportunities.</p>
+            </div>
+            <div class="footer-section">
+                <h4>Quick Links</h4>
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('jobportal') }}">Find Jobs</a>
+                <a href="{{ url_for('industrymap') }}">Industry Map</a>
+            </div>
+            <div class="footer-section">
+                <h4>Support</h4>
+                <a href="{{ url_for('support') }}">Help Center</a>
+                <a href="{{ url_for('support') }}">Contact Us</a>
+                <a href="{{ url_for('support') }}">Privacy Policy</a>
+                <a href="{{ url_for('support') }}">Terms of Service</a>
+            </div>
+        </div>
+    </footer>
+    
+
+
+<!-- ================= EDIT PROFILE MODAL ================= -->
+<div id="editProfileModal" class="modal-overlay">
+    <div class="modal-card">
+
+        <div class="modal-header">
+            <h2>Edit Company Information</h2>
+            <button class="close-btn" onclick="closeEditModal()">×</button>
+        </div>
+
+        <form id="editProfileForm">
+            <div class="form-group">
+                <label>Company Category *</label>
+                <input type="text" name="company_category" value="{{ company.company_category or '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>City Location *</label>
+                <input type="text" name="company_city" value="{{ company.company_city or ''}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>No. of Employees *</label>
+                <input type="number" name="company_size" value="{{ company.company_size or ''}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Founded in *</label>
+                <input type="number" name="founded_year" min="1900" value="{{ company.founded_year or ''}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>GST No. *</label>
+                <input type="text" name="gst_number" value="{{ company.gst_number or ''}}" required>
+            </div>
+
+            <div class="modal-footer">
+                <button type="submit" class="btn-save">Save Changes</button>
+            </div>
+        </form>
+
+      </div>
+    </div>
+
+
+    
+<!-- ================= EDIT contact information ================= -->
+<div id="editContProfileModal" class="modal-overlay">
+    <div class="modal-card">
+
+        <div class="modal-header">
+            <h2>Edit Contact Information</h2>
+            <button class="close-btn" onclick="closeContEditModal()">×</button>
+        </div>
+
+        <form id="editContProfileForm">
+            <div class="form-group">
+                <label>Company Contact *</label>
+                <input type="phone" name="phone" value="{{ company.phone or '' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Company Website *</label>
+                <input type="text" name="website" value="{{ company.website or ''}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Full Address *</label>
+                <input type="text" name="address" value="{{ company.address or ''}}" required>
+            </div>
+
+            <div class="form-group">
+                <label>Contact Person *</label>
+                <input type="text" name="contact_person" value="{{ company.contact_person or ''}}" required>
+            </div>
+            
+            <div class="form-group">
+                <label>Contact Person Designation *</label>
+                <input type="text" name="contact_designation" value="{{ company.contact_designation or ''}}" required>
+            </div>
+
+            <div class="modal-footer">
+                <button type="submit" class="btn-save">Save Changes</button>
+            </div>
+        </form>
+
+      </div>
+    </div>
+
+<!-- ================= CREATE / EDIT JOB MODAL ================= -->
+<div id="jobModal" class="modal-overlay" style="display: none">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="jobModalTitle">Post a Job</h2>
+        <button class="close-btn" onclick="closeJobModal()">×</button>
+      </div>
+  
+      <form method="POST" action="/company/job">
+  
+        <input type="hidden" name="job_id" id="job_id" />
+  
+        <div class="form-group">
+          <label>Job Title *</label>
+          <input type="text" name="job_title" id="job_title" required />
+        </div>
+        
+        <div class="form-group">
+            <label>Job Type *</label>
+            <select name="job_type" id="job_type" onchange="toggleOtherJob()" required >
+              <option>Helper</option>
+              <option>Production Worker</option>
+              <option>Housekeeping</option>
+              <option>Security</option>
+              <option value="Other">Other</option>
+            </select>
+    
+            <input type="text" name="job_type_other" id="job_type_other" placeholder="Enter job type" style="display: none; margin-top: 8px"/>
+        </div>
+
+        <div class="form-group">
+            <label> Job Description *</label>
+            <br>
+            <textarea name="description" id="description" rows="4" required ></textarea>
+        </div>
+          
+        <div class="form-group">
+          <label>City Location *</label>
+          <input type="text" name="city" id="city" placeholder="e.g. Pune, Nagpur" required />
+        </div>
+
+        <div class="form-group">
+            <label>Full Address *</label>
+            <input type="text" name="specific_location" id="specific_location" placeholder="e.g. Swapnpurti Phase 1, Sector No.26, pradhikaran, Nigdi, Pune-411044" required />
+        </div>
+        
+        <div class="form-group">
+          <label>Job Shift *</label>
+          <select name="shift" id="shift" onchange="toggleOtherShift()" required >
+            <option>Full Time</option>
+            <option>Part Time</option>
+            <option value="Other">Other</option>
+          </select>
+  
+          <input type="text" name="shift_other" id="shift_other" placeholder="Enter shift" style="display: none; margin-top: 8px"/>
+        </div>
+        
+        <div class="form-group">
+            <label>Shift Start time *</label>
+            <input type="time" name="job_start_time" id="job_start_time" required />
+        </div>
+        
+        <div class="form-group">
+            <label>Shift End time *</label>
+            <input type="time" name="job_end_time" id="job_end_time" required />
+        </div>
+        
+        <div class="form-group">
+          <label>Salary *</label>
+          <input type="text" name="salary" id="salary" placeholder="₹400/day" required/>
+        </div>
+  
+        <div class="form-group">
+            <label>No. of openings *</label>
+            <input type="number" name="job_opening_no" id="job_opening_no" required/>
+        </div>
+  
+        <div class="form-group">
+            <label>Whom to contact *</label>
+            <input type="tel" name="job_contact" id="job_contact" required/>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn-save">Save Job</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+<!-- ================= ADD / EDIT TRADE MODAL ================= -->
+<div id="tradeModal" class="modal-overlay">
+    <div class="modal-card">
+  
+      <div class="modal-header">
+        <h2 id="tradeModalTitle">Add Selling Product</h2>
+        <button class="close-btn" onclick="closeTradeModal()">×</button>
+      </div>
+  
+      <form method="POST" action="/company/additem" enctype="multipart/form-data">
+  
+        <!-- Hidden ID (empty = add, filled = edit) -->
+        <input type="hidden" name="sell_id" id="sell_id">
+  
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" name="sell_name" id="sell_name" required>
+        </div>
+  
+        <div class="form-group">
+          <label>Product Category *</label>
+          <input type="text" name="sell_category" id="sell_category" required>
+        </div>
+  
+        <div class="form-group">
+          <label>Product Description *</label>
+          <input type="text" name="sell_description" id="sell_description" required>
+        </div>
+  
+        <div class="form-group">
+          <label>Product Price *</label>
+          <input type="number" name="sell_price" id="sell_price" required>
+        </div>
+  
+        <div class="form-group">
+          <label>Minimum Order Quantity *</label>
+          <input type="number" name="sell_quantity" id="sell_quantity" required>
+        </div>
+  
+        <div class="form-group">
+          <label>Add Product Images</label>
+          <input type="file" name="sell_images[]" accept="image/*" multiple>
+        </div>
+  
+        <div class="modal-footer">
+          <button type="submit" class="btn-save">Save Product</button>
+        </div>
+      </form>
+  
+    </div>
+  </div>
+  
+<script src="{{ url_for('static', filename='js/companyprofile.js')}}"></script>
+</body>
+</html>
